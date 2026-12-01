@@ -15,7 +15,7 @@ import json
 
 from botocore.config import Config
 from urllib import parse
-from langchain_aws import ChatBedrock
+from langchain_aws import ChatBedrock, ChatBedrockConverse
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from io import BytesIO
@@ -78,7 +78,7 @@ s3_prefix = 'docs'
 s3_image_prefix = 'images'
 doc_prefix = s3_prefix+'/'
 
-model_name = "Claude 4.6 Sonnet"
+model_name = "Claude 5.0 Sonnet"
 model_type = "claude"
 debug_mode = "Enable"
 model_id = "us.anthropic.claude-sonnet-4-6"
@@ -112,6 +112,7 @@ def uses_adaptive_thinking(model_id: str | None = None) -> bool:
         or "claude-5-sonnet" in mid
         or "claude-opus-5" in mid
         or "claude-5-opus" in mid
+        or "ergo" in mid
     )
 
 
@@ -119,6 +120,8 @@ def get_max_output_tokens(model_id: str = "") -> int:
     """Return the max output tokens based on the model ID."""
     mid = (model_id or "").lower()
     if is_fable_model(model_id):
+        return 128000
+    if "ergo" in mid:
         return 128000
     if "claude-sonnet-5" in mid or "claude-5-sonnet" in mid:
         return 128000
@@ -323,13 +326,39 @@ def isKorean(text):
     else:
         return False
     
+def _build_ergo_chat(profile: dict, max_output_tokens: int):
+    profile_region = profile["bedrock_region"]
+    profile_model_id = profile["model_id"]
+    boto3_bedrock = boto3.client(
+        service_name="bedrock-runtime",
+        region_name=profile_region,
+        config=Config(retries={"max_attempts": 30}, read_timeout=300),
+    )
+    converse_chat = ChatBedrockConverse(
+        model_id=profile_model_id,
+        client=boto3_bedrock,
+        max_tokens=max_output_tokens,
+        region_name=profile_region,
+        provider="amazon",
+        output_config={"effort": "high"},
+    )
+    converse_chat.streaming = False
+    return converse_chat
+
+
 def get_chat(extended_thinking):
     if model_type == 'claude':
+        maxOutputTokens = get_max_output_tokens(model_id)
+    elif model_type == 'ergo':
         maxOutputTokens = get_max_output_tokens(model_id)
     else:
         maxOutputTokens = 5120
     
     logger.info(f"LLM: bedrock_region: {bedrock_region}, modelId: {model_id}, model_type: {model_type}")
+
+    if model_type == 'ergo':
+        profile = {"bedrock_region": bedrock_region, "model_id": model_id}
+        return _build_ergo_chat(profile, maxOutputTokens)
 
     if "fable" in model_id.lower():
         bedrock_data_retention.ensure_fable_data_retention(

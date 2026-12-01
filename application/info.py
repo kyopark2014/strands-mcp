@@ -497,6 +497,24 @@ openai_oss_20b_models = [
     }
 ]
 
+amazon_ergo_models = [
+    {
+        "bedrock_region": "us-west-2",
+        "model_type": "ergo",
+        "model_id": "us.amazon.ergo-1.0",
+    },
+    {
+        "bedrock_region": "us-east-1",
+        "model_type": "ergo",
+        "model_id": "us.amazon.ergo-1.0",
+    },
+    {
+        "bedrock_region": "us-east-2",
+        "model_type": "ergo",
+        "model_id": "us.amazon.ergo-1.0",
+    },
+]
+
 def get_model_info(model_name):
     models = []
 
@@ -560,6 +578,8 @@ def get_model_info(model_name):
         models = openai_oss_120b_models
     elif model_name == "OpenAI OSS 20B":
         models = openai_oss_20b_models
+    elif model_name == "Amazon Ergo":
+        models = amazon_ergo_models
 
     return models
 

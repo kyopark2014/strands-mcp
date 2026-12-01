@@ -633,6 +633,8 @@ def get_model():
 
     if model_type == "claude":
         maxOutputTokens = chat.get_max_output_tokens(model_id)
+    elif model_type == "ergo":
+        maxOutputTokens = chat.get_max_output_tokens(model_id)
     else:
         maxOutputTokens = 5120
 
@@ -665,6 +667,15 @@ def get_model():
         )
 
     adaptive_thinking = chat.uses_adaptive_thinking(model_id)
+
+    if model_type == "ergo":
+        return BedrockModel(
+            boto_session=boto_session,
+            boto_client_config=bedrock_config,
+            model_id=model_id,
+            max_tokens=maxOutputTokens,
+            additional_args={"outputConfig": {"effort": "high"}},
+        )
 
     if chat.reasoning_mode == "Enable" and model_type != "openai" and not adaptive_thinking:
         model = BedrockModel(
