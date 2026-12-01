@@ -36,7 +36,7 @@ RUN npx -y mcp-server-fetch-typescript --version 2>/dev/null || true && \
  npx playwright install --with-deps chromium
 
 RUN pip install "streamlit>=1.41.0,<2.0.0" streamlit_paste_button
-RUN pip install "strands-agents[openai,otel] @ git+https://github.com/strands-agents/sdk-python.git@main#subdirectory=strands-py" "strands-agents-tools>=0.8.1"
+RUN pip install "strands-agents[openai,otel]>=1.68.0" "strands-agents-tools>=0.8.1,<0.9.0"
 RUN pip install langchain_aws langchain langchain_community langchain_experimental langchain-text-splitters
 RUN pip install "mcp>=2.1.1" 
 RUN pip install tavily-python==0.5.0 pytz==2024.2 beautifulsoup4==4.12.3
