@@ -660,7 +660,7 @@ def get_model():
     else:
         boto_session = boto3.Session(region_name=bedrock_region)
 
-    if "fable" in model_id.lower():
+    if bedrock_data_retention.requires_aws_review(model_id):
         bedrock_data_retention.ensure_fable_data_retention(
             model_id,
             bedrock_region=bedrock_region,

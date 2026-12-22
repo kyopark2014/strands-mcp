@@ -360,7 +360,7 @@ def get_chat(extended_thinking):
         profile = {"bedrock_region": bedrock_region, "model_id": model_id}
         return _build_ergo_chat(profile, maxOutputTokens)
 
-    if "fable" in model_id.lower():
+    if bedrock_data_retention.requires_aws_review(model_id):
         bedrock_data_retention.ensure_fable_data_retention(
             model_id,
             bedrock_region=bedrock_region,
@@ -769,7 +769,7 @@ def general_conversation(query):
     if memory_chain is None:
         initiate()  # Initialize memory_chain
 
-    if "fable" in model_id.lower():
+    if bedrock_data_retention.requires_aws_review(model_id):
         bedrock_data_retention.ensure_fable_data_retention(
             model_id,
             bedrock_region=bedrock_region,
@@ -1047,7 +1047,7 @@ def run_rag_with_knowledge_base(query, st):
     # change format to document
     st.info(f"{len(relevant_docs)}개의 관련된 문서를 얻었습니다.")
 
-    if "fable" in model_id.lower():
+    if bedrock_data_retention.requires_aws_review(model_id):
         bedrock_data_retention.ensure_fable_data_retention(
             model_id,
             bedrock_region=bedrock_region,
